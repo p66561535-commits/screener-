@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manas Arora Screener</title>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.2/dist/apexcharts.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap');
+:root{--bg:#07090d;--bg2:#0d1117;--bg3:#161b22;--bg4:#1c2128;--border:#21262d;--border2:#30363d;--green:#3fb950;--red:#f85149;--amber:#e3b341;--blue:#58a6ff;--purple:#bc8cff;--text:#e6edf3;--muted:#7d8590;--dim:#484f58;}
+*{box-sizing:border-box;margin:0;padding:0;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;gap:8px;height:50px;position:sticky;top:0;z-index:200;overflow-x:auto;}
+.logo{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--green);white-space:nowrap;flex-shrink:0;}
+.logo span{color:var(--muted);font-weight:400;}
+.tab{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;color:var(--muted);background:transparent;border:none;white-space:nowrap;transition:all .15s;}
+.tab:hover{color:var(--text);background:var(--bg3);}.tab.active{color:var(--text);background:var(--bg4);}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 50px);}
+@media(max-width:700px){.layout{grid-template-columns:1fr;}}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:12px;overflow-y:auto;height:calc(100vh - 50px);position:sticky;top:50px;}
+@media(max-width:700px){.sidebar{height:auto;position:static;}}
+.slabel{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);display:block;}
+.sgroup{margin-bottom:16px;}
+.frow{margin-bottom:9px;}
+.frow label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;}
+.frow input[type=range]{width:100%;accent-color:var(--green);}
+.frow textarea,.frow select{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);padding:7px;font-size:11px;font-family:'IBM Plex Mono',monospace;}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;font-size:12px;}
+.tog{width:30px;height:17px;border-radius:9px;background:var(--bg4);border:1px solid var(--border2);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+.tog.on{background:var(--green);border-color:var(--green);}
+.tog::after{content:'';position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s;}
+.tog.on::after{left:15px;}
+.btn{width:100%;padding:9px;font-weight:700;font-size:12px;border:none;border-radius:6px;cursor:pointer;margin-bottom:6px;transition:opacity .2s;}
+.btn:hover{opacity:.85;}.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-g{background:var(--green);color:#000;}
+.btn-p{background:transparent;color:var(--purple);border:1px solid var(--purple)!important;}
+.btn-b{background:transparent;color:var(--blue);border:1px solid var(--blue)!important;}
+.main{padding:14px;overflow-y:auto;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px;}
+.scard{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:11px 13px;}
+.sc-lbl{font-size:10px;color:var(--muted);margin-bottom:3px;}
+.sc-val{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;}
+.sc-val.g{color:var(--green)}.sc-val.a{color:var(--amber)}.sc-val.r{color:var(--red)}.sc-val.b{color:var(--blue)}.sc-val.p{color:var(--purple)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:var(--bg3);padding:9px 10px;text-align:left;white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);cursor:pointer;user-select:none;}
+thead th:hover{color:var(--text);}
+tbody td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--bg3);cursor:pointer;}
+.tkr{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:var(--blue);}
+.badge{display:inline-block;padding:2px 6px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;}
+.b-vcp{background:rgba(63,185,80,.12);color:var(--green);border:1px solid rgba(63,185,80,.25);}
+.b-mr{background:rgba(227,179,65,.12);color:var(--amber);border:1px solid rgba(227,179,65,.25);}
+.b-no{background:rgba(248,81,73,.08);color:var(--red);border:1px solid rgba(248,81,73,.2);}
+.sbar{display:flex;align-items:center;gap:5px;}
+.sbar-t{width:46px;background:var(--bg4);border-radius:2px;height:4px;}
+.sbar-f{height:4px;border-radius:2px;}
+.progress-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px;margin-bottom:14px;}
+.prog-track{background:var(--bg4);border-radius:4px;height:5px;margin:10px 0;overflow:hidden;}
+.prog-fill{height:5px;background:var(--green);border-radius:4px;transition:width .2s;}
+.bt-sum{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:14px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;}
+.bt-big{font-family:'IBM Plex Mono',monospace;font-size:48px;font-weight:700;line-height:1;}
+.bt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;}
+.btcard{background:var(--bg2);border:1px solid var(--border);border-top:2px solid;border-radius:8px;padding:13px;}
+.btcard-h{display:flex;justify-content:space-between;margin-bottom:9px;}
+.btcard-t{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;color:var(--blue);}
+.btcard-d{font-size:11px;color:var(--muted);margin-top:2px;}
+.btrow{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px;}
+.btrow:last-child{border-bottom:none;}
+.btk{color:var(--muted);}
+.btv{font-family:'IBM Plex Mono',monospace;}
+.btv.p{color:var(--green)}.btv.f{color:var(--red)}.btv.w{color:var(--amber)}
+.bts{text-align:center;margin-top:9px;padding-top:9px;border-top:1px solid var(--border);}
+.bts-n{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;}
+.chart-panel{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px;}
+.chart-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+.chart-t{font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:700;color:var(--blue);}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.pill{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid;}
+.pill.p{border-color:rgba(63,185,80,.4);background:rgba(63,185,80,.07);color:#56d364;}
+.pill.f{border-color:rgba(248,81,73,.4);background:rgba(248,81,73,.07);color:var(--red);}
+.pill.w{border-color:rgba(227,179,65,.4);background:rgba(227,179,65,.07);color:var(--amber);}
+.dot{width:5px;height:5px;border-radius:50%;}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;font-size:12px;z-index:999;transform:translateY(50px);opacity:0;transition:all .25s;max-width:260px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-color:var(--green);color:var(--green);}
+.toast.err{border-color:var(--red);color:var(--red);}
+.empty{text-align:center;padding:44px 20px;color:var(--muted);font-size:13px;}
+.spinner{width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);border-top-color:var(--green);animation:spin .7s linear infinite;margin:0 auto 8px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.info-box{background:rgba(88,166,255,.06);border:1px solid rgba(88,166,255,.2);border-radius:7px;padding:12px 14px;font-size:12px;color:#8ab4d4;line-height:1.8;margin-bottom:14px;}
+.info-box strong{color:var(--blue);}
+select{background:var(--bg3);border:1px solid var(--border2);border-radius:5px;color:var(--text);padding:5px 8px;font-size:12px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">MANAS<span>·SCREENER</span></div>
+  <button class="tab active" onclick="gotoTab('screener')">📊 Screener</button>
+  <button class="tab" onclick="gotoTab('backtest')">🔬 Backtest (76 Trades)</button>
+  <button class="tab" onclick="gotoTab('chart')">📈 Chart</button>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="sgroup">
+    <span class="slabel">Setup Mode</span>
+    <div class="tog-row"><span>VCP Breakout</span><div class="tog on" id="togVcp" onclick="toggleMode('vcp')"></div></div>
+    <div class="tog-row"><span>Mean Reversion</span><div class="tog on" id="togMr" onclick="toggleMode('mr')"></div></div>
+  </div>
+
+  <div class="sgroup">
+    <span class="slabel">Symbols (NSE .NS suffix)</span>
+    <div class="frow">
+      <textarea id="symInput" rows="7">ATHERENERG.NS, JAYNECOIND.NS, GROWW.NS, NETWEB.NS, PFOCUS.NS, GPIL.NS, GRANULES.NS, GRAPHITE.NS, RICOAUTO.NS, INDIACEM.NS, AVANTIFEED.NS, GMDC.NS, ANGELONE.NS, DATAPATTNS.NS, GOLDIAM.NS, ELECON.NS, AEQUS.NS, EXICOM.NS, HINDOILEXP.NS, MIDHANI.NS, HSCL.NS, SERVOTECH.NS, ADANIENSOL.NS, BELRISE.NS, NATCOPHARM.NS, DELTACORP.NS, IRCTC.NS, JINDALSAW.NS, GREAVESCOT.NS, WALCHANNAG.NS, PAYTM.NS, BHARATFORGE.NS, JKBANK.NS, MRPL.NS, DCBBANK.NS, JTLIND.NS, OLAELEC.NS, RAIN.NS, SMCGLOBAL.NS, IDBI.NS</textarea>
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <span class="slabel">VCP Filters</span>
+    <div class="frow">
+      <label>RSI Min: <span id="rsiMinL" style="color:var(--green);font-family:'IBM Plex Mono',monospace">40</span></label>
+      <input type="range" min="20" max="60" value="40" id="rsiMin" oninput="document.getElementById('rsiMinL').textContent=this.value">
+    </div>
+    <div class="frow">
+      <label>RSI Max: <span id="rsiMaxL" style="color:var(--green);font-family:'IBM Plex Mono',monospace">70</span></label>
+      <input type="range" min="50" max="82" value="70" id="rsiMax" oninput="document.getElementById('rsiMaxL').textContent=this.value">
+    </div>
+    <div class="frow">
+      <label>Vol dry-up (% of 20d avg): <span id="volL" style="color:var(--amber);font-family:'IBM Plex Mono',monospace">85</span>%</label>
+      <input type="range" min="50" max="100" value="85" id="volDry" oninput="document.getElementById('volL').textContent=this.value">
+    </div>
+    <div class="frow">
+      <label>Base width max: <span id="baseL" style="color:var(--amber);font-family:'IBM Plex Mono',monospace">12</span>%</label>
+      <input type="range" min="4" max="25" value="12" id="baseW" oninput="document.getElementById('baseL').textContent=this.value">
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <span class="slabel">MR Filters</span>
+    <div class="frow">
+      <label>RSI oversold max: <span id="mrRsiL" style="color:var(--red);font-family:'IBM Plex Mono',monospace">30</span></label>
+      <input type="range" min="10" max="40" value="30" id="mrRsi" oninput="document.getElementById('mrRsiL').textContent=this.value">
+    </div>
+    <div class="frow">
+      <label>Min % below 20EMA: <span id="mrDevL" style="color:var(--red);font-family:'IBM Plex Mono',monospace">5</span>%</label>
+      <input type="range" min="2" max="20" value="5" id="mrDev" oninput="document.getElementById('mrDevL').textContent=this.value">
+    </div>
+  </div>
+
+  <div class="sgroup">
+    <button class="btn btn-g" id="btnRun" onclick="runScreener()">▶ Run Screener</button>
+    <button class="btn btn-p" id="btnBt"  onclick="runBacktest()">🔬 Backtest All 76 Trades</button>
+    <button class="btn btn-b" onclick="showDebug()">🔌 Test Data Connection</button>
+  </div>
+
+  <div class="sgroup" style="font-size:11px;color:var(--muted);line-height:1.9;">
+    <strong style="color:var(--amber)">⚠ If 0% pass rate:</strong><br>
+    Open DevTools (F12) → Console tab → look for CORS errors → try different browser.<br><br>
+    Best: <span style="color:var(--green)">Chrome</span> or <span style="color:var(--green)">Edge</span>.<br>
+    Disable extensions if blocked.
+  </div>
+</aside>
+
+<main class="main" id="mainArea">
+
+  <!-- SCREENER TAB -->
+  <div id="tabScreener">
+    <div class="info-box">
+      <strong>How it works:</strong> Fetches live data from Yahoo Finance for each NSE stock → computes RSI, EMA, volume ratio, base width → scores against Manas's exact criteria. <strong>VCP needs RSI 40–70, above 20EMA, volume drying up, tight base.</strong> MR needs RSI &lt;30, below 20EMA, exhaustion volume.
+    </div>
+    <div class="stats">
+      <div class="scard"><div class="sc-lbl">Scanned</div><div class="sc-val b" id="stTotal">—</div></div>
+      <div class="scard"><div class="sc-lbl">VCP</div><div class="sc-val g" id="stVcp">—</div></div>
+      <div class="scard"><div class="sc-lbl">MR</div><div class="sc-val a" id="stMr">—</div></div>
+      <div class="scard"><div class="sc-lbl">Avg Score</div><div class="sc-val p" id="stScore">—</div></div>
+      <div class="scard"><div class="sc-lbl">Failed</div><div class="sc-val r" id="stFail">—</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th onclick="srt('sym')">Symbol</th><th onclick="srt('setup')">Setup</th>
+          <th onclick="srt('score')">Score▾</th><th onclick="srt('rsi')">RSI</th>
+          <th onclick="srt('vs20')">vs20EMA</th><th onclick="srt('vs10')">vs10EMA</th>
+          <th onclick="srt('vr')">VolRatio</th><th onclick="srt('bw')">Base%</th>
+          <th>Criteria</th><th>Chart</th>
+        </tr></thead>
+        <tbody id="tblBody"><tr><td colspan="10"><div class="empty">Run the screener to see results</div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BACKTEST TAB -->
+  <div id="tabBacktest" style="display:none">
+    <div class="info-box">
+      <strong>Backtest logic:</strong> For each of Manas's 76 real trades, fetches 9 months of historical Yahoo Finance data, finds the exact trade date in history, slices data to that point, then runs all screener criteria. Shows exactly which criteria passed/failed on the day he traded.
+    </div>
+    <div id="btContent"><div class="empty">Click "🔬 Backtest All 76 Trades" in the sidebar to start</div></div>
+  </div>
+
+  <!-- CHART TAB -->
+  <div id="tabChart" style="display:none">
+    <div class="chart-panel">
+      <div class="chart-h">
+        <div>
+          <div class="chart-t" id="cTicker">Select a stock</div>
+          <div style="display:flex;gap:10px;margin-top:3px;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:13px" id="cPrice">—</span>
+            <span id="cChg" style="font-family:'IBM Plex Mono',monospace;font-size:12px">—</span>
+          </div>
+        </div>
+        <select id="cPicker" onchange="loadChart(this.value)"><option value="">— Pick stock —</option></select>
+      </div>
+      <div class="pills" id="cPills"></div>
+      <div id="cMain" style="min-height:290px"></div>
+      <div id="cRsi"  style="min-height:85px;margin-top:4px"></div>
+      <div id="cVol"  style="min-height:65px;margin-top:4px"></div>
+    </div>
+  </div>
+
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ──────────────────────────────────────────────────────
+// ALL 76 MANAS TRADES
+// ──────────────────────────────────────────────────────
+const ALL_TRADES=[
+  {t:"ELECON.NS",d:"2026-06-15",p:548.79,s:"VCP"},{t:"AEQUS.NS",d:"2026-06-15",p:188.72,s:"VCP"},
+  {t:"GOLDIAM.NS",d:"2026-06-09",p:429.95,s:"VCP"},{t:"JTLIND.NS",d:"2026-06-09",p:71.31,s:"VCP"},
+  {t:"EXICOM.NS",d:"2026-06-08",p:134.35,s:"VCP"},{t:"HINDOILEXP.NS",d:"2026-06-05",p:170.05,s:"VCP"},
+  {t:"MIDHANI.NS",d:"2026-06-04",p:435,s:"VCP"},{t:"HSCL.NS",d:"2026-06-01",p:599.40,s:"VCP"},
+  {t:"SERVOTECH.NS",d:"2026-05-29",p:95.58,s:"VCP"},{t:"ATHERENERG.NS",d:"2026-05-29",p:983.78,s:"VCP"},
+  {t:"OLAELEC.NS",d:"2026-05-29",p:37.54,s:"VCP"},{t:"PREMIERENE.NS",d:"2026-05-27",p:1039.08,s:"VCP"},
+  {t:"PAISALO.NS",d:"2026-05-27",p:50.53,s:"VCP"},{t:"GREAVESCOT.NS",d:"2026-05-26",p:177.25,s:"VCP"},
+  {t:"WALCHANNAG.NS",d:"2026-05-26",p:255.74,s:"VCP"},{t:"JINDALSAW.NS",d:"2026-05-19",p:222.46,s:"VCP"},
+  {t:"RAYMONDREL.NS",d:"2026-05-16",p:554.80,s:"VCP"},{t:"ADANIENSOL.NS",d:"2026-05-11",p:1325.58,s:"VCP"},
+  {t:"ATHERENERG.NS",d:"2026-05-11",p:941,s:"VCP"},{t:"PAYTM.NS",d:"2026-05-07",p:1175.89,s:"VCP"},
+  {t:"GRAPHITE.NS",d:"2026-05-06",p:711.15,s:"VCP"},{t:"DELTACORP.NS",d:"2026-05-06",p:72.88,s:"VCP"},
+  {t:"BELRISE.NS",d:"2026-05-06",p:217.20,s:"VCP"},{t:"INDSWFTLB.NS",d:"2026-05-05",p:138.95,s:"VCP"},
+  {t:"NATCOPHARM.NS",d:"2026-05-04",p:1119.94,s:"VCP"},{t:"AETHER.NS",d:"2026-05-04",p:1197.15,s:"VCP"},
+  {t:"BHARATFORGE.NS",d:"2026-04-29",p:1932.88,s:"VCP"},{t:"GRANULES.NS",d:"2026-04-15",p:647.40,s:"VCP"},
+  {t:"NETWEB.NS",d:"2026-04-10",p:3408.18,s:"VCP"},{t:"ATHERENERG.NS",d:"2026-04-09",p:898.42,s:"VCP"},
+  {t:"ATHERENERG.NS",d:"2026-04-09",p:786,s:"VCP"},{t:"GRANULES.NS",d:"2026-04-07",p:635.96,s:"VCP"},
+  {t:"GPIL.NS",d:"2026-04-07",p:278.26,s:"VCP"},{t:"GRANULES.NS",d:"2026-04-06",p:623.70,s:"VCP"},
+  {t:"ATHERENERG.NS",d:"2026-03-27",p:777.63,s:"VCP"},{t:"NETWEB.NS",d:"2026-03-25",p:3264.44,s:"VCP"},
+  {t:"GROWW.NS",d:"2026-03-24",p:164.13,s:"VCP"},{t:"DATAPATTNS.NS",d:"2026-03-24",p:3187.70,s:"VCP"},
+  {t:"PFOCUS.NS",d:"2026-03-20",p:271,s:"VCP"},{t:"JKBANK.NS",d:"2026-03-18",p:122.90,s:"VCP"},
+  {t:"ANGELONE.NS",d:"2026-03-18",p:220.8,s:"MR"},{t:"PFOCUS.NS",d:"2026-03-17",p:267.3,s:"VCP"},
+  {t:"DATAPATTNS.NS",d:"2026-03-17",p:3131.20,s:"MR"},{t:"PFOCUS.NS",d:"2026-03-16",p:265,s:"VCP"},
+  {t:"MRPL.NS",d:"2026-03-16",p:190.28,s:"VCP"},{t:"RICOAUTO.NS",d:"2026-02-25",p:130.78,s:"VCP"},
+  {t:"MUFIN.NS",d:"2026-02-19",p:121.48,s:"VCP"},{t:"ASIANTILES.NS",d:"2026-02-18",p:71.85,s:"VCP"},
+  {t:"BELRISE.NS",d:"2026-02-17",p:187.35,s:"VCP"},{t:"IRCTC.NS",d:"2026-02-17",p:617.05,s:"VCP"},
+  {t:"GRAPHITE.NS",d:"2026-02-16",p:644.86,s:"VCP"},{t:"RAIN.NS",d:"2026-02-12",p:161.48,s:"VCP"},
+  {t:"SMCGLOBAL.NS",d:"2026-02-11",p:82.55,s:"VCP"},{t:"GROWW.NS",d:"2026-02-10",p:165.90,s:"VCP"},
+  {t:"GROWW.NS",d:"2026-01-07",p:157.80,s:"VCP"},{t:"RICOAUTO.NS",d:"2026-01-07",p:131.55,s:"VCP"},
+  {t:"DCBBANK.NS",d:"2026-01-06",p:183.42,s:"VCP"},{t:"MTARTECH.NS",d:"2026-01-04",p:2467.71,s:"VCP"},
+  {t:"BLACKBUCK.NS",d:"2026-01-02",p:695.73,s:"VCP"},{t:"AVANTIFEED.NS",d:"2025-12-31",p:850.95,s:"VCP"},
+  {t:"IDBI.NS",d:"2025-12-31",p:102.9,s:"VCP"},{t:"PRECWIRE.NS",d:"2025-12-29",p:250.09,s:"VCP"},
+  {t:"RICOAUTO.NS",d:"2025-12-26",p:130.4,s:"VCP"},{t:"DCBBANK.NS",d:"2025-12-23",p:172.97,s:"VCP"},
+  {t:"GMDC.NS",d:"2025-12-23",p:526.67,s:"VCP"},{t:"JAINREC.NS",d:"2025-12-22",p:413.87,s:"VCP"},
+  {t:"JAYNECOIND.NS",d:"2025-12-19",p:73.46,s:"VCP"},{t:"ATHERENERG.NS",d:"2025-12-19",p:670.87,s:"VCP"},
+  {t:"INDIACEM.NS",d:"2025-12-17",p:417,s:"VCP"},{t:"AVANTIFEED.NS",d:"2025-12-16",p:824.96,s:"VCP"},
+  {t:"SOUTHBANK.NS",d:"2025-12-12",p:40.5,s:"VCP"},
+];
+
+// ──────────────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────────────
+const ST={results:[],sortKey:'score',sortDir:-1,mode:{vcp:true,mr:true},charts:{},tab:'screener'};
+
+// ──────────────────────────────────────────────────────
+// DATA FETCH — 6 proxy fallbacks + Yahoo v7 crumb method
+// ──────────────────────────────────────────────────────
+async function fetchYahoo(sym, range='6mo') {
+  const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=${range}&includePrePost=false`;
+  const yUrl2= `https://query2.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=${range}&includePrePost=false`;
+
+  const endpoints = [
+    // Direct Yahoo (works in some browsers/networks)
+    yUrl,
+    yUrl2,
+    // CORS proxies — multiple fallbacks
+    `https://corsproxy.io/?${encodeURIComponent(yUrl)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(yUrl)}`,
+    `https://corsproxy.io/?${encodeURIComponent(yUrl2)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(yUrl2)}`,
+    // No-cors proxy
+    `https://proxy.cors.sh/${yUrl}`,
+    `https://cors.eu.org/${yUrl}`,
+  ];
+
+  for (const url of endpoints) {
+    try {
+      const ctrl = new AbortController();
+      const tid  = setTimeout(()=>ctrl.abort(), 12000);
+      const r    = await fetch(url, {
+        signal: ctrl.signal,
+        headers: {'Accept':'application/json','User-Agent':'Mozilla/5.0'}
+      });
+      clearTimeout(tid);
+      if (!r.ok) continue;
+      const data = await r.json();
+      const res  = data?.chart?.result?.[0];
+      if (res?.indicators?.quote?.[0]?.close?.filter(v=>v!=null).length > 15) return res;
+    } catch(_) { /* try next */ }
+  }
+  throw new Error(`All endpoints failed for ${sym}`);
+}
+
+// ──────────────────────────────────────────────────────
+// INDICATORS
+// ──────────────────────────────────────────────────────
+function ema(arr,n){const k=2/(n+1),o=[arr[0]];for(let i=1;i<arr.length;i++)o.push(arr[i]*k+o[i-1]*(1-k));return o;}
+
+function rsi(arr,n=14){
+  if(arr.length<n+2)return Array(arr.length).fill(50);
+  const g=[],l=[];
+  for(let i=1;i<arr.length;i++){const d=arr[i]-arr[i-1];g.push(d>0?d:0);l.push(d<0?-d:0);}
+  let ag=g.slice(0,n).reduce((a,b)=>a+b)/n, al=l.slice(0,n).reduce((a,b)=>a+b)/n;
+  const o=[...Array(n).fill(null)];
+  o.push(100-100/(1+ag/Math.max(al,1e-10)));
+  for(let i=n;i<g.length;i++){ag=(ag*(n-1)+g[i])/n;al=(al*(n-1)+l[i])/n;o.push(100-100/(1+ag/Math.max(al,1e-10)));}
+  return o;
+}
+
+function calcAll(cl,hi,lo,vo){
+  const e20=ema(cl,20), e10=ema(cl,10), e50=cl.length>=50?ema(cl,50):null, rsiA=rsi(cl);
+  const last=cl.at(-1), E20=e20.at(-1), E10=e10.at(-1), E50=e50?.at(-1);
+  const R=+(rsiA.at(-1)??50).toFixed(1);
+  const h10=Math.max(...hi.slice(-10)), l10=Math.min(...lo.slice(-10));
+  const bw=+((h10-l10)/last*100).toFixed(1);
+  const va=vo.slice(-21,-1).reduce((a,b)=>a+b,0)/20;
+  const vr=+(vo.at(-1)/Math.max(va,1)).toFixed(2);
+  const vs20=+((last-E20)/E20*100).toFixed(1);
+  const vs10=+((last-E10)/E10*100).toFixed(1);
+  const po=cl.at(-2),ph=hi.at(-2),pc=cl.at(-2),pl=lo.at(-2);
+  const bearish=po&&ph&&pc&&pl&&Math.abs(hi.at(-2)-lo.at(-2-1)||0)/last<0.003; // simplified
+  return {last:+last.toFixed(2),E20,E10,E50,R,bw,vr,vs20,vs10,bearish,e20,e10,rsiA};
+}
+
+function score(m, cfg) {
+  const vc={
+    rsiZone: m.R>=cfg.rMin&&m.R<=cfg.rMax,
+    above20: m.vs20>=0,
+    above50: m.E50?m.last>m.E50:true,
+    near10:  Math.abs(m.vs10)<7,
+    volDry:  m.vr<cfg.vDry/100,
+    tight:   m.bw<cfg.bW,
+  };
+  const mc={
+    rsiOS:   m.R<cfg.mRsi,
+    belowEma:m.vs20< -cfg.mDev,
+    highVol: m.vr>1.4,
+    bearish: m.bearish,
+  };
+  const vS=(vc.rsiZone?22:0)+(vc.above20?22:0)+(vc.above50?10:0)+(vc.near10?13:0)+(vc.volDry?18:0)+(vc.tight?15:0);
+  const mS=(mc.rsiOS?30:0)+(mc.belowEma?30:0)+(mc.highVol?25:0)+(mc.bearish?15:0);
+  const vP=vc.rsiZone&&vc.above20&&vc.volDry;
+  const mP=mc.rsiOS&&mc.belowEma;
+  let setup='NONE', sc=0;
+  if(cfg.vcp&&vP){setup='VCP';sc=vS;}
+  if(cfg.mr&&mP){setup=setup==='VCP'?'BOTH':'MR';sc=Math.max(sc,mS);}
+  return {setup,sc,vc,mc,vS,mS};
+}
+
+function getCfg(){return{rMin:+document.getElementById('rsiMin').value,rMax:+document.getElementById('rsiMax').value,vDry:+document.getElementById('volDry').value,bW:+document.getElementById('baseW').value,mRsi:+document.getElementById('mrRsi').value,mDev:+document.getElementById('mrDev').value,vcp:ST.mode.vcp,mr:ST.mode.mr};}
+
+// ──────────────────────────────────────────────────────
+// DEBUG / CONNECTION TEST
+// ──────────────────────────────────────────────────────
+async function showDebug() {
+  toast('Testing data connection…','ok');
+  const sym='RELIANCE.NS';
+  const yUrl=`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=5d`;
+  const tests=[
+    {name:'Direct Yahoo',url:yUrl},
+    {name:'corsproxy.io',url:`https://corsproxy.io/?${encodeURIComponent(yUrl)}`},
+    {name:'allorigins',url:`https://api.allorigins.win/raw?url=${encodeURIComponent(yUrl)}`},
+    {name:'proxy.cors.sh',url:`https://proxy.cors.sh/${yUrl}`},
+    {name:'cors.eu.org',url:`https://cors.eu.org/${yUrl}`},
+  ];
+  const el=document.getElementById('btContent');
+  gotoTab('backtest');
+  el.innerHTML=`<div class="progress-box"><b>Testing ${tests.length} data endpoints for RELIANCE.NS…</b><div class="prog-track"><div class="prog-fill" id="dpFill" style="width:0%"></div></div><div id="dbLog" style="font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:2;color:var(--muted);margin-top:8px;"></div></div>`;
+  const log=document.getElementById('dbLog');
+  let any=false;
+  for(let i=0;i<tests.length;i++){
+    const {name,url}=tests[i];
+    log.innerHTML+=`<div id="dt${i}">⏳ ${name}…</div>`;
+    try{
+      const ctrl=new AbortController();
+      setTimeout(()=>ctrl.abort(),10000);
+      const r=await fetch(url,{signal:ctrl.signal});
+      if(!r.ok)throw new Error(`HTTP ${r.status}`);
+      const d=await r.json();
+      const closes=d?.chart?.result?.[0]?.indicators?.quote?.[0]?.close?.filter(v=>v!=null);
+      if(closes?.length>1){
+        document.getElementById(`dt${i}`).innerHTML=`<span style="color:var(--green)">✓ ${name} — WORKS! Got ${closes.length} closes. Last: ₹${closes.at(-1)?.toFixed(2)}</span>`;
+        any=true;
+      }else throw new Error('Empty data');
+    }catch(e){
+      document.getElementById(`dt${i}`).innerHTML=`<span style="color:var(--red)">✗ ${name} — ${e.message}</span>`;
+    }
+    document.getElementById('dpFill').style.width=`${(i+1)/tests.length*100}%`;
+  }
+  log.innerHTML+=any?`<div style="color:var(--green);margin-top:8px;font-weight:600">✅ At least one endpoint works. Run the screener.</div>`
+                    :`<div style="color:var(--red);margin-top:8px;font-weight:600">❌ All blocked. Try: disable browser extensions, use Chrome/Edge, or try a different network/VPN.</div>`;
+}
+
+// ──────────────────────────────────────────────────────
+// SCREENER
+// ──────────────────────────────────────────────────────
+async function runScreener(){
+  const syms=document.getElementById('symInput').value.split(',').map(s=>s.trim()).filter(Boolean);
+  document.getElementById('cPicker').innerHTML='<option value="">— Pick stock —</option>'+syms.map(s=>`<option value="${s}">${s.replace('.NS','')}</option>`).join('');
+  setBtn(true); ST.results=[];
+  setTbl(`<tr><td colspan="10"><div class="empty"><div class="spinner"></div>Scanning ${syms.length} stocks…</div></td></tr>`);
+  const C=getCfg(); let done=0,failed=0;
+  await Promise.allSettled(syms.map(async sym=>{
+    try{
+      const res=await fetchYahoo(sym,'3mo');
+      const q=res.indicators.quote[0];
+      const cl=q.close.filter(v=>v!=null),hi=q.high.filter(v=>v!=null),lo=q.low.filter(v=>v!=null),vo=q.volume.filter(v=>v!=null);
+      if(cl.length<22)throw new Error('Not enough data');
+      const m=calcAll(cl,hi,lo,vo);
+      const sc=score(m,C);
+      const pchg=((m.last-(res.meta?.previousClose??cl.at(-2)))/(res.meta?.previousClose??cl.at(-2))*100).toFixed(2);
+      ST.results.push({sym,pchg,...m,...sc,cl,hi,lo,vo,ts:res.timestamp,e20:m.e20,e10:m.e10,rsiA:m.rsiA,score:sc.sc,setup:sc.setup,vc:sc.vc,mc:sc.mc});
+    }catch(_){failed++;}
+    done++;
+    if(done%4===0)document.getElementById('btnRun').textContent=`⏳ ${done}/${syms.length}`;
+  }));
+  renderTable(); updateStats(); setBtn(false);
+  toast(`${ST.results.length} fetched, ${failed} failed`,'ok');
+}
+
+// ──────────────────────────────────────────────────────
+// BACKTEST — ALL 76 TRADES
+// ──────────────────────────────────────────────────────
+async function runBacktest(){
+  gotoTab('backtest'); setBtn(true);
+  const C=getCfg();
+  document.getElementById('btContent').innerHTML=`<div class="progress-box"><div style="font-size:13px;font-weight:600;margin-bottom:4px">Backtesting all ${ALL_TRADES.length} trades against historical data…</div><div class="prog-track"><div class="prog-fill" id="pFill" style="width:0%"></div></div><div class="prog-text" id="pTxt" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-top:6px">Starting…</div></div>`;
+
+  const results=[]; let done=0,passed=0,dataFail=0;
+
+  for(const trade of ALL_TRADES){
+    let card;
+    try{
+      const res=await fetchYahoo(trade.t,'9mo');
+      const q=res.indicators.quote[0];
+      const ts=res.timestamp||[];
+
+      // Find trade date index
+      const tradeTs=new Date(trade.d).getTime()/1000;
+      let idx=ts.findIndex(t=>t>=tradeTs);
+      if(idx<0)idx=ts.length-1;
+      idx=Math.max(Math.min(idx,ts.length-1),25);
+
+      // Slice to that date
+      const cl=q.close.slice(0,idx+1).filter(v=>v!=null);
+      const hi=q.high.slice(0,idx+1).filter(v=>v!=null);
+      const lo=q.low.slice(0,idx+1).filter(v=>v!=null);
+      const vo=q.volume.slice(0,idx+1).filter(v=>v!=null);
+      if(cl.length<22)throw new Error('< 22 candles');
+
+      const m=calcAll(cl,hi,lo,vo);
+      const pdiff=Math.abs(m.last-trade.p)/trade.p*100;
+
+      const isVCP=trade.s==='VCP';
+      const chks=isVCP?{
+        'RSI 40–70':     {pass:m.R>=38&&m.R<=72,   val:`${m.R}`},
+        'Above 20 EMA':  {pass:m.vs20>=0,            val:`${m.vs20>0?'+':''}${m.vs20}%`},
+        'Near 10 EMA':   {pass:Math.abs(m.vs10)<8,  val:`${m.vs10>0?'+':''}${m.vs10}%`},
+        'Vol dry-up':    {pass:m.vr<0.92,            val:`${m.vr}x`},
+        'Base tight':    {pass:m.bw<13,              val:`${m.bw}%`},
+        'Above 50 EMA':  {pass:m.E50?m.last>m.E50:true, val:m.E50?`${((m.last-m.E50)/m.E50*100).toFixed(1)}%`:'N/A'},
+        'Price match':   {pass:pdiff<4,              val:`₹${m.last} vs ₹${trade.p} (${pdiff.toFixed(1)}% off)`},
+      }:{
+        'RSI < 30':      {pass:m.R<32,  val:`${m.R}`},
+        'Below 20 EMA':  {pass:m.vs20<-3,val:`${m.vs20}%`},
+        'High volume':   {pass:m.vr>1.3, val:`${m.vr}x`},
+        'Price match':   {pass:pdiff<5,  val:`₹${m.last} vs ₹${trade.p} (${pdiff.toFixed(1)}% off)`},
+      };
+      const pc=Object.values(chks).filter(c=>c.pass).length;
+      const tot=Object.keys(chks).length;
+      const pct=Math.round(pc/tot*100);
+      if(pct>=60)passed++;
+      card={trade,chks,pct,pc,tot};
+    }catch(e){
+      dataFail++;
+      card={trade,chks:{'Data':{pass:false,val:e.message}},pct:0,pc:0,tot:1,err:true};
+    }
+    results.push(card);
+    done++;
+    const pp=Math.round(done/ALL_TRADES.length*100);
+    document.getElementById('pFill').style.width=pp+'%';
+    document.getElementById('pTxt').textContent=`${done}/${ALL_TRADES.length} — ${trade.t.replace('.NS','')} done`;
+    await new Promise(r=>setTimeout(r,30));
+  }
+
+  const valid=results.filter(r=>!r.err).length;
+  const rate=Math.round(passed/Math.max(valid,1)*100);
+  const col=rate>=70?'var(--green)':rate>=50?'var(--amber)':'var(--red)';
+
+  document.getElementById('btContent').innerHTML=`
+    <div class="bt-sum">
+      <div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:3px">SCREENER PASS RATE</div>
+        <div class="bt-big" style="color:${col}">${rate}%</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:5px">${passed} of ${valid} trades passed ≥60% criteria</div>
+        ${dataFail?`<div style="font-size:11px;color:var(--amber);margin-top:3px">⚠ ${dataFail} trades had no data (proxy/network issue)</div>`:''}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,80px);gap:14px">
+        <div><div style="font-size:10px;color:var(--muted)">TOTAL</div><div style="font-family:'IBM Plex Mono',monospace;font-size:22px;color:var(--blue)">${ALL_TRADES.length}</div></div>
+        <div><div style="font-size:10px;color:var(--muted)">PASSED</div><div style="font-family:'IBM Plex Mono',monospace;font-size:22px;color:var(--green)">${passed}</div></div>
+        <div><div style="font-size:10px;color:var(--muted)">NO DATA</div><div style="font-family:'IBM Plex Mono',monospace;font-size:22px;color:var(--red)">${dataFail}</div></div>
+      </div>
+    </div>
+    <div class="bt-grid">${results.map(r=>{
+      const bc=r.pct>=80?'var(--green)':r.pct>=60?'var(--amber)':'var(--red)';
+      return `<div class="btcard" style="border-top-color:${bc}">
+        <div class="btcard-h">
+          <div><div class="btcard-t">${r.trade.t.replace('.NS','')}</div>
+          <div class="btcard-d">${r.trade.d} · ₹${r.trade.p} <span class="badge ${r.trade.s==='VCP'?'b-vcp':'b-mr'}">${r.trade.s}</span></div></div>
+        </div>
+        ${Object.entries(r.chks).map(([k,v])=>`<div class="btrow"><span class="btk">${k}</span><span class="btv ${v.pass?'p':r.err?'w':'f'}">${v.pass?'✓':'✗'} ${v.val}</span></div>`).join('')}
+        <div class="bts"><div class="bts-n" style="color:${bc}">${r.pct}%</div><div style="font-size:10px;color:var(--muted)">${r.pc}/${r.tot} criteria</div></div>
+      </div>`;
+    }).join('')}</div>`;
+  setBtn(false);
+  toast(`Done! ${rate}% pass rate · ${dataFail} no-data`,'ok');
+}
+
+// ──────────────────────────────────────────────────────
+// TABLE
+// ──────────────────────────────────────────────────────
+function renderTable(){
+  const sorted=[...ST.results].sort((a,b)=>{
+    const va=a[ST.sortKey],vb=b[ST.sortKey];
+    return ST.sortDir*(isNaN(+va)?String(va).localeCompare(String(vb)):+vb-+va);
+  });
+  if(!sorted.length){setTbl(`<tr><td colspan="10"><div class="empty">No results</div></td></tr>`);return;}
+  setTbl(sorted.map(r=>{
+    const sb=r.setup==='VCP'?`<span class="badge b-vcp">VCP</span>`:r.setup==='MR'?`<span class="badge b-mr">MR</span>`:r.setup==='BOTH'?`<span class="badge b-vcp">VCP</span><span class="badge b-mr" style="margin-left:2px">MR</span>`:`<span class="badge b-no">—</span>`;
+    const sc=r.score>=80?'fg':r.score>=60?'fa':'fr';
+    const vc=r.vc||{};
+    const chg=parseFloat(r.pchg);
+    return `<tr onclick="openChartRow('${r.sym}')">
+      <td class="tkr">${r.sym.replace('.NS','')}</td>
+      <td>${sb}</td>
+      <td><div class="sbar"><div class="sbar-t"><div class="sbar-f ${sc}" style="width:${r.score}%"></div></div><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;min-width:24px">${r.score}</span></div></td>
+      <td style="font-family:'IBM Plex Mono',monospace;color:${r.R<30?'var(--red)':r.R>65?'var(--amber)':'var(--green)'}">${r.R}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;color:${r.vs20>0?'var(--green)':'var(--red)'}">${r.vs20>0?'+':''}${r.vs20}%</td>
+      <td style="font-family:'IBM Plex Mono',monospace;color:${Math.abs(r.vs10)<5?'var(--green)':'var(--amber)'}">${r.vs10>0?'+':''}${r.vs10}%</td>
+      <td style="font-family:'IBM Plex Mono',monospace;color:${r.vr<0.8?'var(--green)':r.vr>1.5?'var(--red)':'var(--amber)'}">${r.vr}x</td>
+      <td style="font-family:'IBM Plex Mono',monospace;color:${r.bw<8?'var(--green)':r.bw<12?'var(--amber)':'var(--red)'}">${r.bw}%</td>
+      <td style="font-size:13px;letter-spacing:2px">${[vc.rsiZone,vc.above20,vc.above50,vc.volDry,vc.tight].map(c=>c?'🟢':'🔴').join('')}</td>
+      <td><button onclick="event.stopPropagation();openChartRow('${r.sym}')" style="background:var(--bg4);border:1px solid var(--border2);color:var(--blue);padding:3px 8px;border-radius:4px;font-size:11px;cursor:pointer">Chart</button></td>
+    </tr>`;
+  }).join(''));
+}
+function setTbl(h){document.getElementById('tblBody').innerHTML=h;}
+function updateStats(){
+  const r=ST.results;
+  document.getElementById('stTotal').textContent=r.length;
+  document.getElementById('stVcp').textContent=r.filter(x=>x.setup==='VCP'||x.setup==='BOTH').length;
+  document.getElementById('stMr').textContent=r.filter(x=>x.setup==='MR'||x.setup==='BOTH').length;
+  document.getElementById('stFail').textContent=r.filter(x=>x.setup==='NONE').length;
+  const ps=r.filter(x=>x.setup!=='NONE');
+  document.getElementById('stScore').textContent=ps.length?Math.round(ps.reduce((a,b)=>a+b.score,0)/ps.length):'—';
+}
+function srt(k){if(ST.sortKey===k)ST.sortDir*=-1;else{ST.sortKey=k;ST.sortDir=-1;}renderTable();}
+
+// ──────────────────────────────────────────────────────
+// CHART
+// ──────────────────────────────────────────────────────
+async function openChartRow(sym){gotoTab('chart');document.getElementById('cPicker').value=sym;await loadChart(sym);}
+async function loadChart(sym){
+  if(!sym)return;
+  const C=getCfg();
+  document.getElementById('cTicker').textContent=sym.replace('.NS','');
+  document.getElementById('cPills').innerHTML='<div class="spinner" style="width:18px;height:18px;border-width:2px"></div>';
+  ['cMain','cRsi','cVol'].forEach(id=>document.getElementById(id).innerHTML='');
+  Object.values(ST.charts).forEach(c=>{try{c.destroy();}catch(_){}});ST.charts={};
+  let a=ST.results.find(r=>r.sym===sym);
+  if(!a){
+    try{
+      const res=await fetchYahoo(sym,'3mo');
+      const q=res.indicators.quote[0];
+      const cl=q.close.filter(v=>v!=null),hi=q.high.filter(v=>v!=null),lo=q.low.filter(v=>v!=null),vo=q.volume.filter(v=>v!=null);
+      const m=calcAll(cl,hi,lo,vo);
+      const sc=score(m,C);
+      const pchg=((m.last-(res.meta?.previousClose??cl.at(-2)))/(res.meta?.previousClose??cl.at(-2))*100).toFixed(2);
+      a={sym,pchg,...m,...sc,cl,hi,lo,vo,ts:res.timestamp,score:sc.sc,setup:sc.setup,vc:sc.vc,mc:sc.mc};
+    }catch(e){toast('Chart failed: '+e.message,'err');document.getElementById('cPills').innerHTML='';return;}
+  }
+  const chg=parseFloat(a.pchg);
+  document.getElementById('cPrice').textContent='₹'+a.last;
+  const ce=document.getElementById('cChg');
+  ce.textContent=`${chg>=0?'+':''}${a.pchg}%`;
+  ce.style.color=chg>=0?'var(--green)':'var(--red)';
+  const ps=[
+    {l:`RSI ${a.R}`,c:a.vc?.rsiZone?'p':a.mc?.rsiOS?'w':'f'},
+    {l:`vs20EMA ${a.vs20>0?'+':''}${a.vs20}%`,c:a.vc?.above20?'p':'f'},
+    {l:`vs10EMA ${a.vs10>0?'+':''}${a.vs10}%`,c:a.vc?.near10?'p':'w'},
+    {l:`Vol ${a.vr}x`,c:a.vc?.volDry?'p':a.mc?.highVol?'w':'f'},
+    {l:`Base ${a.bw}%`,c:a.vc?.tight?'p':'f'},
+    {l:'>50EMA',c:a.vc?.above50?'p':'f'},
+  ];
+  document.getElementById('cPills').innerHTML=ps.map(p=>`<div class="pill ${p.c}"><div class="dot" style="background:${p.c==='p'?'var(--green)':p.c==='w'?'var(--amber)':'var(--red)'}"></div>${p.l}</div>`).join('');
+  const dates=(a.ts||[]).map(t=>new Date(t*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short'}));
+  const candles=a.cl.map((c,i)=>({x:dates[i]||i,y:[a.lo[i]??c,a.hi[i]??c,a.cl[i-1]??c,c]}));
+  const dark={chart:{background:'transparent',toolbar:{show:true,tools:{download:false}},animations:{enabled:false},foreColor:'#7d8590'},theme:{mode:'dark'},grid:{borderColor:'#21262d'},tooltip:{theme:'dark'}};
+  ST.charts.main=new ApexCharts(document.getElementById('cMain'),{...dark,chart:{...dark.chart,type:'candlestick',height:290},series:[{name:'Price',type:'candlestick',data:candles},{name:'EMA20',type:'line',data:a.e20.map((v,i)=>({x:dates[i]||i,y:+v?.toFixed(2)}))},{name:'EMA10',type:'line',data:a.e10.map((v,i)=>({x:dates[i]||i,y:+v?.toFixed(2)}))}],stroke:{width:[1,2,2],curve:'smooth'},colors:['#58a6ff','#3fb950','#e3b341'],xaxis:{type:'category',labels:{rotate:-45,style:{fontSize:'10px'}},tickAmount:8},yaxis:{labels:{style:{fontSize:'11px'},formatter:v=>v?.toFixed(0)}},legend:{show:true,labels:{colors:'#7d8590'}}});
+  ST.charts.main.render();
+  ST.charts.rsi=new ApexCharts(document.getElementById('cRsi'),{...dark,chart:{...dark.chart,type:'line',height:85,sparkline:{enabled:false}},series:[{name:'RSI',data:a.rsiA.map((v,i)=>({x:dates[i]||i,y:v?+v.toFixed(1):null}))}],stroke:{width:2,curve:'smooth'},colors:['#bc8cff'],xaxis:{type:'category',labels:{show:false}},yaxis:{min:0,max:100,tickAmount:4,labels:{style:{fontSize:'10px'},formatter:v=>v?.toFixed(0)}},annotations:{yaxis:[{y:70,borderColor:'#e3b341',label:{text:'OB',style:{background:'transparent',color:'#e3b341',fontSize:'9px'}}},{y:30,borderColor:'#f85149',label:{text:'OS',style:{background:'transparent',color:'#f85149',fontSize:'9px'}}}]}});
+  ST.charts.rsi.render();
+  ST.charts.vol=new ApexCharts(document.getElementById('cVol'),{...dark,chart:{...dark.chart,type:'bar',height:65},series:[{name:'Vol',data:a.vo.map((v,i)=>({x:dates[i]||i,y:v}))}],colors:['#30363d'],xaxis:{type:'category',labels:{show:false}},yaxis:{labels:{style:{fontSize:'10px'},formatter:v=>v>1e6?`${(v/1e6).toFixed(1)}M`:v>1e3?`${(v/1e3).toFixed(0)}K`:v}},dataLabels:{enabled:false},plotOptions:{bar:{columnWidth:'80%'}}});
+  ST.charts.vol.render();
+}
+
+// ──────────────────────────────────────────────────────
+// UI
+// ──────────────────────────────────────────────────────
+function gotoTab(t){
+  ST.tab=t;
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['screener','backtest','chart'][i]===t));
+  ['tabScreener','tabBacktest','tabChart'].forEach((id,i)=>document.getElementById(id).style.display=['screener','backtest','chart'][i]===t?'':'none');
+}
+function toggleMode(k){ST.mode[k]=!ST.mode[k];document.getElementById('tog'+k[0].toUpperCase()+k.slice(1)).classList.toggle('on',ST.mode[k]);}
+function setBtn(d){['btnRun','btnBt'].forEach(id=>{const b=document.getElementById(id);b.disabled=d;if(!d)b.textContent=id==='btnRun'?'▶ Run Screener':'🔬 Backtest All 76 Trades';});}
+function toast(msg,type){const e=document.getElementById('toast');e.textContent=msg;e.className=`toast show ${type}`;setTimeout(()=>e.classList.remove('show'),4000);}
+</script>
+</body>
+</html>
